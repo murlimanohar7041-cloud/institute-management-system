@@ -1,0 +1,175 @@
+.shayari-section {
+  width: 100%;
+  padding: 75px 20px;
+  background: linear-gradient(135deg, #f5f9ff, #ffffff, #fff5f5);
+  overflow: hidden;
+}
+
+.shayari-container {
+  max-width: 1000px;
+  margin: auto;
+  text-align: center;
+}
+
+.shayari-heading span {
+  color: #e63946;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 3px;
+}
+
+.shayari-heading h2 {
+  font-size: 34px;
+  color: #15345b;
+  margin: 15px 0 10px;
+}
+
+.shayari-heading p {
+  color: #68768a;
+  font-size: 16px;
+}
+
+.shayari-card {
+  position: relative;
+  margin: 40px auto 25px;
+  padding: 55px 25px 40px;
+  max-width: 850px;
+  min-height: 260px;
+  background: white;
+  border-radius: 22px;
+  border: 1px solid #e5ebf5;
+  box-shadow: 0 15px 45px rgba(22, 52, 91, 0.09);
+  animation: shayariFade 0.7s ease;
+}
+
+.shayari-quote {
+  position: absolute;
+  top: 5px;
+  left: 25px;
+  font-size: 90px;
+  color: #e63946;
+  opacity: 0.15;
+  font-family: Georgia, serif;
+}
+
+.shayari-category {
+  display: inline-block;
+  color: #e63946;
+  background: #fff0f1;
+  padding: 8px 18px;
+  border-radius: 30px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+}
+
+.shayari-lines {
+  margin-top: 30px;
+}
+
+.shayari-lines p {
+  font-size: 23px;
+  line-height: 1.9;
+  font-weight: 600;
+  color: #18365d;
+  margin: 5px 0;
+}
+
+.shayari-author {
+  margin-top: 25px;
+  color: #e63946;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.shayari-controls {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 25px;
+}
+
+.shayari-controls > button {
+  width: 38px;
+  height: 38px;
+  border: none;
+  border-radius: 50%;
+  background: #15345b;
+  color: white;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.shayari-controls > button:hover {
+  background: #e63946;
+  transform: scale(1.1);
+}
+
+.shayari-dots {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.shayari-dots button {
+  width: 9px;
+  height: 9px;
+  border: none;
+  border-radius: 20px;
+  background: #cbd5e1;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.shayari-dots button.active {
+  width: 25px;
+  background: #e63946;
+}
+
+.shayari-brand {
+  margin-top: 35px;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 3px;
+  color: #15345b;
+}
+
+.shayari-brand span {
+  color: #e63946;
+}
+
+@keyframes shayariFade {
+  from {
+    opacity: 0;
+    transform: translateY(15px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 600px) {
+  .shayari-section {
+    padding: 50px 15px;
+  }
+
+  .shayari-heading h2 {
+    font-size: 25px;
+  }
+
+  .shayari-card {
+    padding: 45px 15px 30px;
+    min-height: 250px;
+  }
+
+  .shayari-lines p {
+    font-size: 18px;
+    line-height: 1.8;
+  }
+
+  .shayari-brand {
+    font-size: 11px;
+    letter-spacing: 2px;
+  }
+}

@@ -1,9 +1,13 @@
 import "./App.css"
 
+
+
+
 import LiveDemo from "./pages/LiveDemo";
 import AdminDemo from "./pages/AdminDemo";
 import FacultyDemo from "./pages/FacultyDemo";
 import StudentDemo from "./pages/StudentDemo";
+import Director from "./components/Director";
 
 import AdminDashboard from "./pages/AdminDashboard"
 import StudentFeeDashboard from "./pages/StudentFeeDashboard";
@@ -18,6 +22,7 @@ import Notices from "./components/Notices"
 import Admission from "./components/Admission"
 import Contact from "./components/Contact"
 import Footer from "./components/Footer"
+import Shayari from "./components/shayari";
 
 import Login from "./pages/Login"
 
@@ -38,6 +43,9 @@ function Home() {
   <div id="home">
     <Hero />
   </div>
+
+  <Shayari />
+  <Director />
 
   <Classes />
   <About />
