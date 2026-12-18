@@ -27,7 +27,7 @@ function Login() {
   const [success, setSuccess] = useState("");
   const [loading, setLoading] = useState(false);
 
-  const ADMIN_EMAIL = "murlimanohar7041@gmail.com";
+  const ADMIN_EMAIL = "Ram.manohar9052@gmail.com";
 
   const saveUserData = (role, userEmail, userName) => {
     localStorage.setItem("userRole", role);

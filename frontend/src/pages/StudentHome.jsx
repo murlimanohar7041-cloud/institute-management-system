@@ -32,7 +32,7 @@ function StudentHome() {
   const [showMyFees, setShowMyFees] = useState(false)
   const [paymentAmount, setPaymentAmount] = useState("")
   const [utr, setUtr] = useState("")
-  const [selectedUpi, setSelectedUpi] = useState("9122993866@ybl")
+  const [selectedUpi, setSelectedUpi] = useState("8809573469@ybl")
   const [paymentLoading, setPaymentLoading] = useState(false)
   const [paymentMessage, setPaymentMessage] = useState("")
   const [showResults, setShowResults] = useState(false)
@@ -2071,9 +2071,8 @@ const submitPayment = async () => {
               onChange={(e) => setSelectedUpi(e.target.value)}
               style={styles.paymentInput}
             >
-              <option value="9122993866@pthdfc">9122993866@pthdfc</option>
-              <option value="9122993866@ybl">9122993866@ybl</option>
-              <option value="9122993866@nyes">9122993866@nyes</option>
+              <option value="8809573469@ybl">8809573469@ybl</option>
+              <option value="ram.manohar9052@okaxis">ram.manohar9052@okaxis</option>
             </select>
 
             <div style={styles.qrBox}>
