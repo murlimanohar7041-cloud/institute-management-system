@@ -17,7 +17,7 @@ function AdminSettings({ branch }) {
 
   const [email, setEmail] = useState(
     localStorage.getItem("instituteEmail") ||
-      "murlimanohar7041@gmail.com"
+      "ram.manohar9052@gmail.com"
   )
 
   const [saved, setSaved] = useState(false)

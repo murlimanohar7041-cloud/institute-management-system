@@ -18,7 +18,7 @@ function Login() {
   const [error, setError] = useState("")
   const [loading, setLoading] = useState(false)
 
-  const ADMIN_EMAIL = "murlimanohar7041@gmail.com"
+  const ADMIN_EMAIL = "ram.manohar9052@gmail.com"
   const FACULTY_EMAIL = "mdey9006690@gmail.com"
 
   const handleGoogleLogin = async () => {
@@ -370,7 +370,7 @@ function Login() {
                 </p>
 
                 <p className="font-bold text-gray-800">
-                  murlimanohar7041@gmail.com
+                 ram.manohar9052@gmail.com
                 </p>
               </div>
 

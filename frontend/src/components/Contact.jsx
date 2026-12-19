@@ -42,10 +42,10 @@ function Contact() {
                   Email
                 </p>
                 <a
-                  href="mailto:murlimanohar7041@gmail.com"
+                  href="mailto:ram.manohar9052@gmail.com"
                   className="font-bold text-blue-600 hover:underline"
                 >
-                  murlimanohar7041@gmail.com
+                  ram.manohar9052@gmail.com
                 </a>
               </div>
 

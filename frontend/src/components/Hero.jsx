@@ -194,7 +194,7 @@ function Hero() {
 
           {/* FLOATING CARD */}
 
-          <div className="hero-float-card absolute -left-3 top-8 rounded-2xl border border-blue-100 bg-white p-4 shadow-xl sm:-left-6 sm:p-5">
+          <div className="hero-float-card hero-float-top absolute -left-3 top-8 rounded-2xl border border-blue-100 bg-white p-4 shadow-xl sm:-left-6 sm:p-5">
 
             <div className="flex items-center gap-3">
 
@@ -214,7 +214,7 @@ function Hero() {
             </div>
           </div>
 
-          <div className="hero-float-card absolute -bottom-5 right-3 rounded-2xl border border-red-100 bg-white p-4 shadow-xl sm:right-6 sm:p-5">
+          <div className="hero-float-card hero-float-bottom absolute -bottom-5 right-3 rounded-2xl border border-red-100 bg-white p-4 shadow-xl sm:right-6 sm:p-5">
 
             <div className="flex items-center gap-3">
 
@@ -275,14 +275,37 @@ function Hero() {
           }
         }
 
-        @keyframes heroFloat {
-          0%, 100% {
-            transform: translateY(0);
-          }
-          50% {
-            transform: translateY(-9px);
-          }
-        }
+        @keyframes heroFloatTop {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+
+  50% {
+    transform: translate3d(0, -16px, 0) rotate(-1deg);
+  }
+}
+
+@keyframes heroFloatBottom {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+
+  50% {
+    transform: translate3d(0, 14px, 0) rotate(1deg);
+  }
+}
+
+.hero-float-card {
+  will-change: transform;
+}
+
+.hero-float-top {
+  animation: heroFloatTop 3.5s ease-in-out infinite;
+}
+
+.hero-float-bottom {
+  animation: heroFloatBottom 4.2s ease-in-out infinite;
+}
 
         .hero-content {
           animation: heroEnter 0.9s ease both;
@@ -305,10 +328,7 @@ function Hero() {
           transition: all 0.3s ease;
         }
 
-        .hero-float-card {
-          animation: heroFloat 4s ease-in-out infinite;
-        }
-
+        
         @media (max-width: 640px) {
           .hero-container {
             gap: 45px;
