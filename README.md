@@ -76,9 +76,7 @@ J. Solution Classes operates through the following branches:
 
 - Itimha
 - Bardiha
-- Nasriganj
-- Rohtas
-
+- 
 ## 📖 Classes Available
 
 - Class 9th
