@@ -1,7 +1,10 @@
-
 import React, { useEffect, useMemo, useState } from "react";
 import { collection, onSnapshot } from "firebase/firestore";
-import { db } from "../firebase";
+import { onAuthStateChanged, signOut } from "firebase/auth";
+import StudentLocationMap from "./StudentLocationMap";
+import { auth, db } from "../firebase";
+
+const ADMIN_EMAIL = "Ram.manohar9052@gmail.com";
 
 const inputStyle = {
   width: "100%",
@@ -42,6 +45,10 @@ function getStudentName(student) {
 
 function getStudentId(student) {
   return getText(student.studentId || student.id);
+}
+
+function getStudentDocumentId(student) {
+  return getText(student?.firestoreDocumentId || student?.documentId || student?.firestoreId);
 }
 
 function getStudentLocation(student) {
@@ -106,16 +113,49 @@ export default function AdminStudentLocations() {
   const [selectedClass, setSelectedClass] = useState("All");
   const [selectedStream, setSelectedStream] = useState("All");
   const [selectedStudentId, setSelectedStudentId] = useState("");
+  const [authLoading, setAuthLoading] = useState(true);
+  const [authorized, setAuthorized] = useState(false);
 
   useEffect(() => {
+    const unsubscribeAuth = onAuthStateChanged(auth, async (user) => {
+      const email = user?.email?.trim().toLowerCase();
+
+      if (email === ADMIN_EMAIL.toLowerCase()) {
+        setAuthorized(true);
+        setAuthLoading(false);
+        return;
+      }
+
+      setAuthorized(false);
+      setAuthLoading(false);
+
+      if (user) {
+        try {
+          await signOut(auth);
+        } catch (signOutError) {
+          console.error("Admin location sign-out error:", signOutError);
+        }
+      }
+
+      window.location.href = "/login";
+    });
+
+    return () => unsubscribeAuth();
+  }, []);
+
+  useEffect(() => {
+    if (!authorized) return undefined;
+
+    setLoading(true);
+
     const unsubscribe = onSnapshot(
       collection(db, "students"),
       (snapshot) => {
         const approvedStudents = snapshot.docs
           .map((studentDoc) => ({
             ...studentDoc.data(),
-            id: studentDoc.id,
             firestoreDocumentId: studentDoc.id,
+            documentId: studentDoc.id,
           }))
           .filter(
             (student) =>
@@ -134,7 +174,7 @@ export default function AdminStudentLocations() {
     );
 
     return () => unsubscribe();
-  }, []);
+  }, [authorized]);
 
   const branches = useMemo(() => {
     return [
@@ -234,20 +274,20 @@ export default function AdminStudentLocations() {
   ]);
 
   const selectedStudent = filteredStudents.find(
-    (student) => student.id === selectedStudentId
+    (student) => getStudentDocumentId(student) === selectedStudentId
   );
 
   useEffect(() => {
     if (
       selectedStudentId &&
       filteredStudents.some(
-        (student) => student.id === selectedStudentId
+        (student) => getStudentDocumentId(student) === selectedStudentId
       )
     ) {
       return;
     }
 
-    setSelectedStudentId(filteredStudents[0]?.id || "");
+    setSelectedStudentId(getStudentDocumentId(filteredStudents[0]) || "");
   }, [filteredStudents, selectedStudentId]);
 
   const selectedLocation = getStudentLocation(selectedStudent);
@@ -277,6 +317,30 @@ export default function AdminStudentLocations() {
   const locationCount = filteredStudents.filter(
     (student) => getStudentLocation(student)
   ).length;
+
+  if (authLoading) {
+    return (
+      <main style={{ padding: "24px", color: "#1e40af" }}>
+        Admin authentication check ho raha hai...
+      </main>
+    );
+  }
+
+  if (!authorized) {
+    return (
+      <main
+        role="alert"
+        style={{
+          padding: "24px",
+          color: "#991b1b",
+          background: "#fee2e2",
+          borderRadius: "12px",
+        }}
+      >
+        Sirf authorized admin student locations access kar sakta hai.
+      </main>
+    );
+  }
 
   return (
     <main
@@ -673,18 +737,15 @@ export default function AdminStudentLocations() {
                       }}
                     >
                       {filteredStudents.map((student) => {
-                        const isSelected = student.id === selectedStudentId;
-                        const hasLocation = Boolean(
-                          getStudentLocation(student)
-                        );
+                        const documentId = getStudentDocumentId(student);
+                        const isSelected = documentId === selectedStudentId;
+                        const hasLocation = Boolean(getStudentLocation(student));
 
                         return (
                           <button
-                            key={student.id}
+                            key={documentId}
                             type="button"
-                            onClick={() =>
-                              setSelectedStudentId(student.id)
-                            }
+                            onClick={() => setSelectedStudentId(documentId)}
                             aria-pressed={isSelected}
                             style={{
                               width: "100%",
@@ -997,6 +1058,44 @@ export default function AdminStudentLocations() {
                     </>
                   )}
                 </div>
+              </section>
+
+              {/* Student location map */}
+              <section
+                style={{
+                  marginBottom: "20px",
+                  padding: "clamp(14px, 3vw, 22px)",
+                  border: "1px solid #dbeafe",
+                  borderRadius: "16px",
+                  background: "#fff",
+                  boxShadow: "0 4px 18px rgba(15, 23, 42, 0.04)",
+                  boxSizing: "border-box",
+                }}
+              >
+                <h2
+                  style={{
+                    margin: "0 0 4px",
+                    color: "#1e3a8a",
+                    fontSize: "17px",
+                  }}
+                >
+                  Student Location Map
+                </h2>
+                <p
+                  style={{
+                    margin: "0 0 6px",
+                    color: "#64748b",
+                    fontSize: "13px",
+                  }}
+                >
+                  Filtered students ki saved GPS locations. Marker par click
+                  karke student details dekhein.
+                </p>
+                <StudentLocationMap
+                  students={filteredStudents}
+                  showAdminLocation={false}
+                  height={420}
+                />
               </section>
             </>
           )}

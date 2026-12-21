@@ -57,7 +57,9 @@ function Footer() {
 
           <div className="mt-4 space-y-3 text-sm text-blue-200">
             <p>📞 8809573469</p>
-            <p>✉️ ram.manohar9052@gmail.com</p>
+            <p>✉️ <a href="mailto:ram.manohar9052@gmail.com" className="hover:underline">
+              ram.manohar9052@gmail.com
+            </a></p>
             <p>📍 Itimha & Bardiha, Nasriganj</p>
             <p>Rohtas, Bihar</p>
           </div>

@@ -1,4 +1,3 @@
-
 import React, { useEffect, useState } from "react";
 import {
   MapContainer,
@@ -52,11 +51,16 @@ const adminIcon = new L.DivIcon({
 });
 
 
-function FitMap({ studentPosition, adminPosition }) {
+function FitMap({ studentPosition, studentPositions = [], adminPosition }) {
   const map = useMap();
 
-  useEffect(() => {
-    const points = [studentPosition, adminPosition].filter(
+  const allStudentPoints = studentPositions.length
+    ? studentPositions
+    : studentPosition
+      ? [studentPosition]
+      : [];
+
+  const points = [...allStudentPoints, adminPosition].filter(
       (point) =>
         Array.isArray(point) &&
         point.length === 2 &&
@@ -64,31 +68,28 @@ function FitMap({ studentPosition, adminPosition }) {
         Number.isFinite(point[1])
     );
 
-    if (points.length === 2) {
-      const bounds = L.latLngBounds(points);
+  const pointsKey = JSON.stringify(points);
 
+  useEffect(() => {
+    if (points.length === 0) {
+      map.setView([20.5937, 78.9629], 5);
+    } else if (points.length === 1) {
+      map.setView(points[0], 16, { animate: true });
+    } else {
+      const bounds = L.latLngBounds(points);
       map.fitBounds(bounds, {
         padding: [50, 50],
         maxZoom: 16,
         animate: true,
       });
-    } else if (points.length === 1) {
-      map.setView(points[0], 16, { animate: true });
     }
 
-    // Ensure Leaflet recalculates the map size after rendering.
-    const timer = setTimeout(() => {
-      map.invalidateSize();
-    }, 200);
+    const timer = window.setTimeout(() => {
+      map.invalidateSize({ pan: false });
+    }, 100);
 
-    return () => clearTimeout(timer);
-  }, [
-    map,
-    studentPosition?.[0],
-    studentPosition?.[1],
-    adminPosition?.[0],
-    adminPosition?.[1],
-  ]);
+    return () => window.clearTimeout(timer);
+  }, [map, pointsKey]);
 
   return null;
 }
@@ -114,9 +115,47 @@ function calculateDistance(point1, point2) {
   return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
+function getValidPosition(location) {
+  const latitudeValue = location?.latitude;
+  const longitudeValue = location?.longitude;
+
+  if (
+    latitudeValue === null ||
+    latitudeValue === undefined ||
+    latitudeValue === "" ||
+    longitudeValue === null ||
+    longitudeValue === undefined ||
+    longitudeValue === ""
+  ) {
+    return null;
+  }
+
+  const latitude = Number(latitudeValue);
+  const longitude = Number(longitudeValue);
+
+  if (
+    !Number.isFinite(latitude) ||
+    !Number.isFinite(longitude) ||
+    latitude < -90 ||
+    latitude > 90 ||
+    longitude < -180 ||
+    longitude > 180
+  ) {
+    return null;
+  }
+
+  return [latitude, longitude];
+}
+
+function getText(value) {
+  return String(value ?? "").trim();
+}
+
 export default function StudentLocationMap({
   student,
+  students = [],
   showAdminLocation = false,
+  height = 420,
 }) {
   const [adminPosition, setAdminPosition] = useState(null);
   const [gpsError, setGpsError] = useState("");
@@ -124,20 +163,21 @@ export default function StudentLocationMap({
   const [routeLoading, setRouteLoading] = useState(false);
   const [routeError, setRouteError] = useState("");
 
-  const latitude = Number(student?.lastLocation?.latitude);
-  const longitude = Number(student?.lastLocation?.longitude);
+  const studentPosition = getValidPosition(student?.lastLocation);
+  const studentList = students.length
+    ? students
+    : student
+      ? [student]
+      : [];
 
-  const studentPosition =
-    student?.lastLocation?.latitude != null &&
-    student?.lastLocation?.longitude != null &&
-    Number.isFinite(latitude) &&
-    Number.isFinite(longitude) &&
-    latitude >= -90 &&
-    latitude <= 90 &&
-    longitude >= -180 &&
-    longitude <= 180
-      ? [latitude, longitude]
-      : null;
+  const studentPositions = studentList
+    .map((item) => {
+      const position = getValidPosition(item?.lastLocation);
+      return position ? { student: item, position } : null;
+    })
+    .filter(Boolean);
+
+  const multipleStudentMode = students.length > 0 && !student;
 
   // Get admin's current location
   useEffect(() => {
@@ -256,16 +296,15 @@ export default function StudentLocationMap({
   ]);
 
   const distance =
-
-  console.log("STUDENT GPS:", studentPosition);
-  console.log("ADMIN GPS:", adminPosition);
-  console.log("STUDENT RAW:", student?.lastLocation);
-
     showAdminLocation && adminPosition && studentPosition
       ? calculateDistance(adminPosition, studentPosition)
       : null;
 
-  const center = studentPosition || adminPosition || [20.5937, 78.9629];
+  const center =
+    studentPosition ||
+    studentPositions[0]?.position ||
+    adminPosition ||
+    [20.5937, 78.9629];
 
   return (
     <div style={{ marginTop: 18 }}>
@@ -298,7 +337,7 @@ export default function StudentLocationMap({
         </div>
       )}
 
-      {!studentPosition && (
+      {!studentPosition && studentPositions.length === 0 && (
         <div
           style={{
             background: "#fef2f2",
@@ -353,7 +392,7 @@ export default function StudentLocationMap({
 
       <div
         style={{
-          height: 420,
+          height: height,
           width: "100%",
           borderRadius: 12,
           overflow: "hidden",
@@ -373,15 +412,37 @@ export default function StudentLocationMap({
             url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
           />
 
-          {studentPosition && (
-            <Marker position={studentPosition} icon={studentIcon}>
-              <Popup>
-                <strong>{student?.name || "Student"}</strong>
-                <br />
-                Student ki latest shared location
-              </Popup>
-            </Marker>
-          )}
+          {multipleStudentMode
+            ? studentPositions.map(({ student: item, position }) => {
+                const name = getText(item?.name) || "Unnamed Student";
+                const studentId = getText(item?.studentId || item?.id);
+                const branch = getText(item?.branch);
+                const className = getText(item?.className || item?.class || item?.studentClass);
+
+                return (
+                  <Marker
+                    key={item?.firestoreDocumentId || item?.documentId || `${studentId}-${position.join("-")}`}
+                    position={position}
+                    icon={studentIcon}
+                  >
+                    <Popup>
+                      <strong>{name}</strong>
+                      {studentId && <><br />Student ID: {studentId}</>}
+                      {branch && <><br />Branch: {branch}</>}
+                      {className && <><br />Class: {className}</>}
+                    </Popup>
+                  </Marker>
+                );
+              })
+            : studentPosition && (
+                <Marker position={studentPosition} icon={studentIcon}>
+                  <Popup>
+                    <strong>{student?.name || "Student"}</strong>
+                    <br />
+                    Student ki latest shared location
+                  </Popup>
+                </Marker>
+              )}
 
           {showAdminLocation && adminPosition && (
             <Marker position={adminPosition} icon={adminIcon}>
@@ -405,8 +466,8 @@ export default function StudentLocationMap({
           )}
 
           <FitMap
-          
             studentPosition={studentPosition}
+            studentPositions={studentPositions.map(({ position }) => position)}
             adminPosition={showAdminLocation ? adminPosition : null}
           />
         </MapContainer>
