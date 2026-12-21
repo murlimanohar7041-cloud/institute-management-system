@@ -15,7 +15,7 @@ const OLD_FACULTY_EMAIL = "mdey9006690@gmail.com";
 const emptyForm = {
   name: "",
   email: "",
-  branches: "Itimha",
+  branches: ["Itimha"],
   subject: "",
   status: "active",
 };
@@ -158,7 +158,11 @@ export default function FacultyManagement() {
     setForm({
       name: faculty.name || "",
       email: faculty.email || "",
-      branches: faculty.branches || [faculty.branch || "Itimha"],
+     branches: Array.isArray(faculty.branches)
+  ? faculty.branches
+  : faculty.branches
+  ? [faculty.branches]
+  : [faculty.branch || "Itimha"],
       subject: faculty.subject || "",
       status: faculty.status || "active",
     });
