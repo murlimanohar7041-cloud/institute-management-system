@@ -424,7 +424,19 @@ export default function FacultyManagement() {
                       </td>
 
                       <td style={styles.td}>
-                            {faculty.branches?.join(", ") || faculty.branch || "-"}
+                           {[
+  ...new Set(
+    (Array.isArray(faculty.branches)
+      ? faculty.branches
+      : typeof faculty.branches === "string"
+      ? [faculty.branches]
+      : [faculty.branch]
+    )
+      .filter(Boolean)
+      .map((branch) => branch.trim())
+      .filter((branch) => ["Itimha", "Bardiha", "Nasriganj", "Rohtas"].includes(branch))
+  ),
+].join(", ") || "-"}
                       </td>
 
                       <td style={styles.td}>
