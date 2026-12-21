@@ -1,13 +1,13 @@
+
 import { useState } from "react"
 import { addDoc, collection, serverTimestamp } from "firebase/firestore"
 
-
 import { db } from "../firebase"
-
 
 function Admission() {
   const [form, setForm] = useState({
     name: "",
+    fatherName: "",
     email: "",
     mobile: "",
     className: "9th",
@@ -30,6 +30,11 @@ function Admission() {
 
     if (!form.name.trim()) {
       alert("Student Name bharna zaroori hai.")
+      return
+    }
+
+    if (!form.fatherName.trim()) {
+      alert("Father Name bharna zaroori hai.")
       return
     }
 
@@ -66,6 +71,7 @@ function Admission() {
 
       await addDoc(collection(db, "admissions"), {
         name: form.name.trim(),
+        fatherName: form.fatherName.trim(),
         email: form.email.trim().toLowerCase(),
         mobile: form.mobile.trim(),
         className: form.className,
@@ -80,6 +86,7 @@ function Admission() {
 
       setForm({
         name: "",
+        fatherName: "",
         email: "",
         mobile: "",
         className: "9th",
@@ -145,6 +152,18 @@ function Admission() {
                 value={form.name}
                 onChange={handleChange}
                 placeholder="Student Name"
+                required
+                className="w-full rounded-xl border border-gray-200 px-4 py-3 outline-none focus:border-red-500"
+              />
+
+              {/* Father Name */}
+              <input
+                type="text"
+                name="fatherName"
+                value={form.fatherName}
+                onChange={handleChange}
+                placeholder="Father Name"
+                required
                 className="w-full rounded-xl border border-gray-200 px-4 py-3 outline-none focus:border-red-500"
               />
 
@@ -155,6 +174,7 @@ function Admission() {
                 value={form.email}
                 onChange={handleChange}
                 placeholder="Gmail / Email Address"
+                required
                 className="w-full rounded-xl border border-gray-200 px-4 py-3 outline-none focus:border-red-500"
               />
 
@@ -167,6 +187,7 @@ function Admission() {
                 placeholder="Mobile Number"
                 maxLength="10"
                 inputMode="numeric"
+                required
                 className="w-full rounded-xl border border-gray-200 px-4 py-3 outline-none focus:border-red-500"
               />
 
