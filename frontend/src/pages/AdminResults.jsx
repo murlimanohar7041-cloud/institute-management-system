@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react"
 
 import {
@@ -20,7 +21,7 @@ function AdminResults({ branch }) {
   const [showForm, setShowForm] = useState(false)
   const [search, setSearch] = useState("")
   const [classFilter, setClassFilter] = useState("All")
-  
+
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
 
@@ -91,8 +92,59 @@ function AdminResults({ branch }) {
     }
   }
 
+  // =================================
+  // CLASS-WISE STUDENT FILTER
+  // =================================
+
+  const filteredStudents = students.filter((student) => {
+    const studentClass = String(
+      student.className || student.class || ""
+    ).trim()
+
+    const studentStream = String(
+      student.stream || ""
+    ).trim().toLowerCase()
+
+    const selectedStream = String(
+      form.stream || ""
+    ).trim().toLowerCase()
+
+    if (studentClass !== form.className) {
+      return false
+    }
+
+    if (["11th", "12th"].includes(form.className)) {
+      return studentStream === selectedStream
+    }
+
+    return true
+  })
+
+  // =================================
+  // HANDLE FORM CHANGE
+  // =================================
+
   const handleChange = (e) => {
     const { name, value } = e.target
+
+    // CLASS OR STREAM CHANGE
+
+    if (name === "className" || name === "stream") {
+      setForm((prev) => ({
+        ...prev,
+        [name]: value,
+        studentId: "",
+        studentName: "",
+        studentEmail: "",
+        ...(name === "className"
+          ? { stream: "" }
+          : {}),
+      }))
+
+      return
+    }
+
+    // STUDENT CHANGE
 
     if (name === "studentId") {
       const selectedStudent = students.find(
@@ -106,8 +158,6 @@ function AdminResults({ branch }) {
           studentId: "",
           studentName: "",
           studentEmail: "",
-          className: "9th",
-          stream: "",
         }))
 
         return
@@ -125,11 +175,6 @@ function AdminResults({ branch }) {
           selectedStudent.gmail ||
           selectedStudent.studentEmail ||
           "",
-        className:
-          selectedStudent.className ||
-          selectedStudent.class ||
-          "9th",
-        stream: selectedStudent.stream || "",
       }))
 
       return
@@ -138,12 +183,12 @@ function AdminResults({ branch }) {
     setForm((prev) => ({
       ...prev,
       [name]: value,
-      ...(name === "className" &&
-      !["11th", "12th"].includes(value)
-        ? { stream: "" }
-        : {}),
     }))
   }
+
+  // =================================
+  // ADD RESULT
+  // =================================
 
   const addResult = async (e) => {
     e.preventDefault()
@@ -156,6 +201,14 @@ function AdminResults({ branch }) {
 
     if (!selectedStudent) {
       alert("Please select a student.")
+      return
+    }
+
+    if (
+      ["11th", "12th"].includes(form.className) &&
+      !form.stream
+    ) {
+      alert("Please select stream.")
       return
     }
 
@@ -201,14 +254,12 @@ function AdminResults({ branch }) {
       const studentName =
         selectedStudent.name ||
         selectedStudent.studentName ||
-        form.studentName ||
         ""
 
       const className =
         selectedStudent.className ||
         selectedStudent.class ||
-        form.className ||
-        "9th"
+        form.className
 
       const stream =
         selectedStudent.stream ||
@@ -233,18 +284,12 @@ function AdminResults({ branch }) {
 
       console.log("Saving result:", resultData)
 
-      // ==============================
-      // SAVE RESULT
-      // ==============================
-
       await addDoc(
         collection(db, "results"),
         resultData
       )
 
-      // ==============================
-      // REALTIME STUDENT NOTIFICATION
-      // ==============================
+      // STUDENT NOTIFICATION
 
       await sendStudentNotification({
         studentEmail,
@@ -278,10 +323,7 @@ function AdminResults({ branch }) {
 
       await loadData()
     } catch (error) {
-      console.error(
-        "Error saving result:",
-        error
-      )
+      console.error("Error saving result:", error)
 
       alert(
         `❌ Result save nahi hua.\n\nError: ${error.message}`
@@ -290,6 +332,10 @@ function AdminResults({ branch }) {
       setSaving(false)
     }
   }
+
+  // =================================
+  // DELETE RESULT
+  // =================================
 
   const deleteResult = async (
     firestoreId,
@@ -315,14 +361,9 @@ function AdminResults({ branch }) {
         )
       )
 
-      alert(
-        "Result deleted successfully."
-      )
+      alert("Result deleted successfully.")
     } catch (error) {
-      console.error(
-        "Error deleting result:",
-        error
-      )
+      console.error("Error deleting result:", error)
 
       alert(
         `Result delete nahi hua.\n\nError: ${error.message}`
@@ -330,35 +371,39 @@ function AdminResults({ branch }) {
     }
   }
 
-const filteredResults = results.filter((item) => {
-  const text = `
-    ${item.studentName || ""}
-    ${item.studentEmail || ""}
-    ${item.studentId || ""}
-    ${item.exam || ""}
-    ${item.resultId || ""}
-    ${item.className || ""}
-    ${item.stream || ""}
-  `
+  // =================================
+  // FILTER RESULTS
+  // =================================
 
-  const matchesSearch = text
-    .toLowerCase()
-    .includes(search.toLowerCase())
+  const filteredResults = results.filter((item) => {
+    const text = `
+      ${item.studentName || ""}
+      ${item.studentEmail || ""}
+      ${item.studentId || ""}
+      ${item.exam || ""}
+      ${item.resultId || ""}
+      ${item.className || ""}
+      ${item.stream || ""}
+    `
 
-  const matchesClass =
-    classFilter === "All" ||
-    (
-      String(item.className || "").trim() ===
-        classFilter.split(" ")[0] &&
+    const matchesSearch = text
+      .toLowerCase()
+      .includes(search.toLowerCase())
+
+    const matchesClass =
+      classFilter === "All" ||
       (
-        !classFilter.includes(" ") ||
-        String(item.stream || "").trim() ===
-          classFilter.split(" ")[1]
+        String(item.className || "").trim() ===
+          classFilter.split(" ")[0] &&
+        (
+          !classFilter.includes(" ") ||
+          String(item.stream || "").trim() ===
+            classFilter.split(" ")[1]
+        )
       )
-    )
 
-  return matchesSearch && matchesClass
-})
+    return matchesSearch && matchesClass
+  })
 
   return (
     <div className="min-h-screen bg-gray-50 p-5 sm:p-7 lg:p-8">
@@ -382,9 +427,7 @@ const filteredResults = results.filter((item) => {
         </div>
 
         <button
-          onClick={() =>
-            setShowForm(!showForm)
-          }
+          onClick={() => setShowForm(!showForm)}
           className="rounded-xl bg-blue-700 px-5 py-3 font-bold text-white hover:bg-blue-800"
         >
           {showForm
@@ -404,7 +447,7 @@ const filteredResults = results.filter((item) => {
           </h2>
 
           <p className="mt-1 text-sm text-gray-500">
-            Select registered student and enter examination result.
+            Select class, stream and registered student.
           </p>
 
           <form
@@ -412,7 +455,58 @@ const filteredResults = results.filter((item) => {
             className="mt-5 grid gap-5 md:grid-cols-2"
           >
 
-            {/* STUDENT */}
+            {/* SELECT CLASS */}
+
+            <div>
+              <label className="mb-2 block text-sm font-bold text-gray-700">
+                Select Class *
+              </label>
+
+              <select
+                name="className"
+                value={form.className}
+                onChange={handleChange}
+                required
+                className="w-full rounded-xl border px-4 py-3"
+              >
+                <option value="9th">9th Class</option>
+                <option value="10th">10th Class</option>
+                <option value="11th">11th Class</option>
+                <option value="12th">12th Class</option>
+              </select>
+            </div>
+
+            {/* SELECT STREAM */}
+
+            {["11th", "12th"].includes(form.className) && (
+              <div>
+                <label className="mb-2 block text-sm font-bold text-gray-700">
+                  Select Stream *
+                </label>
+
+                <select
+                  name="stream"
+                  value={form.stream}
+                  onChange={handleChange}
+                  required
+                  className="w-full rounded-xl border px-4 py-3"
+                >
+                  <option value="">
+                    Select Stream
+                  </option>
+
+                  <option value="Science">
+                    Science
+                  </option>
+
+                  <option value="Arts">
+                    Arts
+                  </option>
+                </select>
+              </div>
+            )}
+
+            {/* SELECT STUDENT */}
 
             <div className="md:col-span-2">
 
@@ -422,22 +516,26 @@ const filteredResults = results.filter((item) => {
 
               <select
                 name="studentId"
-                value={form.studentId || ""}
+                value={form.studentId}
                 onChange={handleChange}
                 required
-                className="w-full rounded-xl border px-4 py-3"
+                disabled={
+                  ["11th", "12th"].includes(form.className) &&
+                  !form.stream
+                }
+                className="w-full rounded-xl border px-4 py-3 disabled:bg-gray-100"
               >
 
                 <option value="">
                   Select registered student
                 </option>
 
-                {students.length === 0 ? (
+                {filteredStudents.length === 0 ? (
                   <option disabled>
-                    No approved students found
+                    No approved students found in this class
                   </option>
                 ) : (
-                  students.map((student) => (
+                  filteredStudents.map((student) => (
                     <option
                       key={student.firestoreId}
                       value={student.firestoreId}
@@ -451,33 +549,21 @@ const filteredResults = results.filter((item) => {
                       {student.id ||
                         student.studentId ||
                         "No ID"}
-
-                      {" — "}
-
-                      {student.className ||
-                        student.class}
-
-                      {student.stream
-                        ? ` — ${student.stream}`
-                        : ""}
                     </option>
                   ))
                 )}
 
               </select>
 
-              {students.length === 0 && (
-                <p className="mt-2 text-sm font-semibold text-red-600">
-                  ⚠️ Pehle approved student register karein.
-                </p>
-              )}
+              <p className="mt-2 text-xs text-gray-500">
+                {filteredStudents.length} student(s) available
+              </p>
 
             </div>
 
             {/* STUDENT EMAIL */}
 
             <div>
-
               <label className="mb-2 block text-sm font-bold text-gray-700">
                 Student Gmail
               </label>
@@ -486,41 +572,37 @@ const filteredResults = results.filter((item) => {
                 {form.studentEmail ||
                   "Automatically selected"}
               </div>
-
             </div>
 
             {/* CLASS */}
 
             <div>
-
               <label className="mb-2 block text-sm font-bold text-gray-700">
-                Class
+                Selected Class
               </label>
 
               <div className="rounded-xl border bg-blue-50 px-4 py-3 font-bold text-blue-700">
                 {form.className}
               </div>
-
             </div>
 
             {/* STREAM */}
 
-            <div>
+            {["11th", "12th"].includes(form.className) && (
+              <div>
+                <label className="mb-2 block text-sm font-bold text-gray-700">
+                  Selected Stream
+                </label>
 
-              <label className="mb-2 block text-sm font-bold text-gray-700">
-                Stream
-              </label>
-
-              <div className="rounded-xl border bg-blue-50 px-4 py-3 font-bold text-blue-700">
-                {form.stream || "—"}
+                <div className="rounded-xl border bg-blue-50 px-4 py-3 font-bold text-blue-700">
+                  {form.stream || "Select stream first"}
+                </div>
               </div>
-
-            </div>
+            )}
 
             {/* EXAM */}
 
             <div>
-
               <label className="mb-2 block text-sm font-bold text-gray-700">
                 Examination *
               </label>
@@ -531,7 +613,6 @@ const filteredResults = results.filter((item) => {
                 onChange={handleChange}
                 className="w-full rounded-xl border px-4 py-3"
               >
-
                 <option value="Annual Examination">
                   Annual Examination
                 </option>
@@ -547,15 +628,12 @@ const filteredResults = results.filter((item) => {
                 <option value="Board Examination">
                   Board Examination
                 </option>
-
               </select>
-
             </div>
 
             {/* PERCENTAGE */}
 
             <div>
-
               <label className="mb-2 block text-sm font-bold text-gray-700">
                 Percentage *
               </label>
@@ -572,7 +650,6 @@ const filteredResults = results.filter((item) => {
                 required
                 className="w-full rounded-xl border px-4 py-3"
               />
-
             </div>
 
             {/* SAVE */}
@@ -607,26 +684,24 @@ const filteredResults = results.filter((item) => {
         <input
           type="search"
           value={search}
-          onChange={(e) =>
-            setSearch(e.target.value)
-          }
+          onChange={(e) => setSearch(e.target.value)}
           placeholder="Search student, Gmail, result ID, exam..."
           className="w-full max-w-md rounded-xl border px-4 py-3"
         />
 
         <select
-  value={classFilter}
-  onChange={(e) => setClassFilter(e.target.value)}
-  className="mt-3 w-full max-w-md rounded-xl border px-4 py-3"
->
-  <option value="All">All Classes</option>
-  <option value="9th">9th Class</option>
-  <option value="10th">10th Class</option>
-  <option value="11th Science">11th Science</option>
-  <option value="11th Arts">11th Arts</option>
-  <option value="12th Science">12th Science</option>
-  <option value="12th Arts">12th Arts</option>
-</select>
+          value={classFilter}
+          onChange={(e) => setClassFilter(e.target.value)}
+          className="mt-3 w-full max-w-md rounded-xl border px-4 py-3"
+        >
+          <option value="All">All Classes</option>
+          <option value="9th">9th Class</option>
+          <option value="10th">10th Class</option>
+          <option value="11th Science">11th Science</option>
+          <option value="11th Arts">11th Arts</option>
+          <option value="12th Science">12th Science</option>
+          <option value="12th Arts">12th Arts</option>
+        </select>
 
       </div>
 
@@ -637,74 +712,32 @@ const filteredResults = results.filter((item) => {
         <table className="w-full min-w-[1100px] text-left">
 
           <thead className="bg-gray-50">
-
             <tr>
-
-              <th className="px-5 py-4">
-                Result ID
-              </th>
-
-              <th className="px-5 py-4">
-                Student
-              </th>
-
-              <th className="px-5 py-4">
-                Student ID
-              </th>
-
-              <th className="px-5 py-4">
-                Class
-              </th>
-
-              <th className="px-5 py-4">
-                Exam
-              </th>
-
-              <th className="px-5 py-4">
-                Percentage
-              </th>
-
-              <th className="px-5 py-4">
-                Status
-              </th>
-
-              <th className="px-5 py-4">
-                Action
-              </th>
-
+              <th className="px-5 py-4">Result ID</th>
+              <th className="px-5 py-4">Student</th>
+              <th className="px-5 py-4">Student ID</th>
+              <th className="px-5 py-4">Class</th>
+              <th className="px-5 py-4">Exam</th>
+              <th className="px-5 py-4">Percentage</th>
+              <th className="px-5 py-4">Status</th>
+              <th className="px-5 py-4">Action</th>
             </tr>
-
           </thead>
 
           <tbody className="divide-y">
 
             {loading ? (
-
               <tr>
-
-                <td
-                  colSpan="8"
-                  className="px-5 py-14 text-center"
-                >
+                <td colSpan="8" className="px-5 py-14 text-center">
                   <p className="font-bold text-gray-600">
                     Loading results...
                   </p>
                 </td>
-
               </tr>
-
             ) : filteredResults.length === 0 ? (
-
               <tr>
-
-                <td
-                  colSpan="8"
-                  className="px-5 py-14 text-center"
-                >
-
-                  <div className="text-4xl">
-                    📝
-                  </div>
+                <td colSpan="8" className="px-5 py-14 text-center">
+                  <div className="text-4xl">📝</div>
 
                   <p className="mt-3 font-bold">
                     No results found
@@ -713,30 +746,21 @@ const filteredResults = results.filter((item) => {
                   <p className="mt-1 text-sm text-gray-500">
                     Add a result using the button above.
                   </p>
-
                 </td>
-
               </tr>
-
             ) : (
-
               filteredResults.map((item) => (
-
                 <tr
                   key={item.firestoreId}
                   className="hover:bg-gray-50"
                 >
-
                   <td className="px-5 py-4">
-
                     <span className="rounded-lg bg-blue-50 px-3 py-1.5 text-xs font-bold text-blue-700">
                       {item.resultId}
                     </span>
-
                   </td>
 
                   <td className="px-5 py-4">
-
                     <p className="font-bold text-gray-900">
                       {item.studentName}
                     </p>
@@ -744,25 +768,20 @@ const filteredResults = results.filter((item) => {
                     <p className="mt-1 text-xs text-gray-500">
                       {item.studentEmail}
                     </p>
-
                   </td>
 
                   <td className="px-5 py-4">
-
                     <span className="font-bold text-gray-700">
                       {item.studentId}
                     </span>
-
                   </td>
 
                   <td className="px-5 py-4">
-
                     {item.className}
 
                     {item.stream
                       ? ` - ${item.stream}`
                       : ""}
-
                   </td>
 
                   <td className="px-5 py-4">
@@ -770,23 +789,18 @@ const filteredResults = results.filter((item) => {
                   </td>
 
                   <td className="px-5 py-4">
-
                     <span className="font-extrabold text-green-600">
                       {item.percentage}%
                     </span>
-
                   </td>
 
                   <td className="px-5 py-4">
-
                     <span className="rounded-lg bg-green-100 px-3 py-1.5 text-xs font-bold text-green-700">
                       {item.status || "Published"}
                     </span>
-
                   </td>
 
                   <td className="px-5 py-4">
-
                     <button
                       onClick={() =>
                         deleteResult(
@@ -798,17 +812,12 @@ const filteredResults = results.filter((item) => {
                     >
                       Delete
                     </button>
-
                   </td>
-
                 </tr>
-
               ))
-
             )}
 
           </tbody>
-
         </table>
 
       </div>
