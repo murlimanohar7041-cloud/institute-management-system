@@ -538,6 +538,37 @@ await sendStudentNotification({
     }
   };
 
+    const handleDeleteResult = async (result) => {
+    const confirmed = window.confirm(
+      `"${result.exam}" result delete karna chahte hain?`
+    );
+
+    if (!confirmed) return;
+
+    try {
+      const resultId = result.firestoreId || result.id;
+
+      if (!resultId) {
+        throw new Error("Result document ID nahi mila.");
+      }
+
+      await deleteDoc(doc(db, "results", resultId));
+
+      alert("Result successfully deleted.");
+
+      await loadAllData(facultyData?.branches || []);
+
+      if (selectedStudent) {
+        setSelectedStudent((prev) => ({ ...prev }));
+      }
+    } catch (error) {
+      console.error("Result delete error:", error);
+      alert("Result delete nahi hua: " + error.message);
+    }
+  };
+
+
+
   const handleAddMaterial = async (e) => {
   e.preventDefault();
 
