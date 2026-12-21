@@ -15,6 +15,7 @@ import {
   onSnapshot,
 } from "firebase/firestore";
 import { auth, db } from "../firebase";
+import { sendStudentNotification } from "../utils/notificationService";
 
 export default function FacultyDashboard() {
   const [user, setUser] = useState(null);
@@ -501,13 +502,18 @@ if (facultyBranches.length > 0) {
         createdAt: serverTimestamp(),
       });
       
-  await addDoc(collection(db, "notifications"), {
-    studentEmail: String(student.email || "").trim().toLowerCase(),
+await sendStudentNotification({
+    studentEmail: student.email,
+    studentId: student.studentId || "",
+    studentFirestoreId: student.firestoreId || "",
+    studentName: student.name || "",
+    branch: student.branch || resultForm.branch || "",
+    className: student.className || student.class || "",
+    stream: student.stream || "",
     title: "New Result Published",
     message: `Aapka ${resultForm.exam} ka result publish ho gaya hai. Percentage: ${percentage}%`,
     type: "Result",
-    read: false,
-    createdAt: serverTimestamp(),
+    idempotencyKey: `faculty-result-${student.firestoreId || student.email}-${resultForm.exam}-${percentage}-${resultForm.branch}`,
   });
 
       alert("Result successfully added.");
@@ -611,13 +617,18 @@ if (facultyBranches.length > 0) {
     // 3. Har target student ke bell mein notification save karo
     await Promise.all(
       targetStudents.map((student) =>
-        addDoc(collection(db, "notifications"), {
-          studentEmail: String(student.email).trim().toLowerCase(),
+        sendStudentNotification({
+          studentEmail: student.email,
+          studentId: student.studentId || "",
+          studentFirestoreId: student.firestoreId || "",
+          studentName: student.name || "",
+          branch: materialData.branch,
+          className: student.className || student.class || materialData.className,
+          stream: student.stream || materialData.stream || "",
           title: `New Study Material: ${materialData.title}`,
           message: `${materialData.subject} ka naya study material available hai. Faculty dashboard se PDF open karein.`,
           type: "Study Material",
-          read: false,
-          createdAt: serverTimestamp(),
+          idempotencyKey: `faculty-material-${materialData.branch}-${materialData.title}-${materialData.subject}-${materialData.className}-${materialData.stream}-${materialData.materialUrl}`,
         })
       )
     );
@@ -692,13 +703,18 @@ if (facultyBranches.length > 0) {
 
   await Promise.all(
     noticeStudents.map((student) =>
-      addDoc(collection(db, "notifications"), {
-        studentEmail: String(student.email).trim().toLowerCase(),
+      sendStudentNotification({
+        studentEmail: student.email,
+        studentId: student.studentId || "",
+        studentFirestoreId: student.firestoreId || "",
+        studentName: student.name || "",
+        branch: noticeForm.branch,
+        className: student.className || student.class || noticeForm.className,
+        stream: student.stream || noticeForm.stream || "",
         title: `New Notice: ${noticeForm.title.trim()}`,
         message: noticeForm.message.trim(),
         type: "Notice",
-        read: false,
-        createdAt: serverTimestamp(),
+        idempotencyKey: `faculty-notice-${noticeForm.branch}-${noticeForm.title.trim()}-${noticeForm.message.trim()}-${noticeForm.className}-${noticeForm.stream}`,
       })
     )
   );

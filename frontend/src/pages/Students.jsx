@@ -359,6 +359,7 @@ function Students({ branch }) {
             "Admin ne aapke student profile details update ki hain.",
 
           type: "Profile",
+          idempotencyKey: `profile-${editingId}-${email}-${updatedData.name}-${updatedData.className}-${updatedData.stream}`,
         })
 
         const updatedStudents =

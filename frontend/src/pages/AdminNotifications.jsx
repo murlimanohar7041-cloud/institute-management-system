@@ -1,14 +1,12 @@
-
 import { useEffect, useState } from "react"
 import {
   collection,
   getDocs,
-  addDoc,
   query,
   where,
-  serverTimestamp,
 } from "firebase/firestore"
 import { db } from "../firebase"
+import { buildNotificationId, sendStudentNotification } from "../utils/notificationService"
 
 const CLASS_OPTIONS = [
   { value: "9th", label: "9th" },
@@ -230,40 +228,28 @@ export default function AdminNotifications({ branch }) {
     try {
       setSending(true)
 
-      const notificationData = {
-        title: form.title.trim(),
-        message: form.message.trim(),
-        type: form.type,
+      const eventKey = buildNotificationId("custom-notification", [
         branch,
-        status: "Published",
-        read: false,
-        createdAt: serverTimestamp(),
-        date: new Date().toLocaleDateString(),
-
-        targetType: form.targetType,
-
-        targetClass:
-          form.targetType === "class"
-            ? form.targetClass
-            : null,
-
-        targetStream:
-          form.targetType === "class"
-            ? form.targetStream || null
-            : null,
-      }
+        form.title.trim(),
+        form.message.trim(),
+        form.type,
+        form.targetType,
+        form.targetClass,
+        form.targetStream,
+      ])
 
       await Promise.all(
         studentsWithEmail.map((student) =>
-          addDoc(collection(db, "notifications"), {
-            ...notificationData,
-
+          sendStudentNotification({
+            idempotencyKey: eventKey,
+            title: form.title.trim(),
+            message: form.message.trim(),
+            type: form.type,
+            branch,
             studentEmail: normalize(student.email),
-
             studentId: student.studentId || "",
             studentFirestoreId: student.firestoreId || "",
             studentName: student.name || "",
-
             className: getStudentClass(student),
             stream: getStudentStream(student),
           })

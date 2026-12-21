@@ -776,7 +776,7 @@ const submitPayment = async () => {
       setShowCertificates(true)
     } catch (err) {
       console.error("Certificates Error:", err)
-      setCertificatesError("Certificates load nahi ho pa rahe hain. Please dobara try karein.")
+      setCertificatesError("Certificates load nahi ho pa ra rahe hain. Please dobara try karein.")
       setShowCertificates(true)
     } finally {
       setCertificatesLoading(false)
@@ -991,6 +991,14 @@ const submitPayment = async () => {
 
             return {
               id: item.id,
+              _dedupeKey: data.notificationId || data.idempotencyKey || [
+                data.type || "General",
+                data.title || "Notification",
+                data.message || "",
+                data.branch || "",
+                data.className || "",
+                data.stream || "",
+              ].join("|"),
               type: data.type || "General",
               icon,
               title: data.title || "Notification",
@@ -999,6 +1007,11 @@ const submitPayment = async () => {
               read: Boolean(data.read),
             };
           })
+          .filter((item, index, items) =>
+            items.findIndex((candidate) =>
+              candidate._dedupeKey === item._dedupeKey
+            ) === index
+          )
           .sort((a, b) => b.createdAt - a.createdAt);
 
         setNotifications(list);
@@ -1079,8 +1092,14 @@ const submitPayment = async () => {
     if (!confirmDelete) return;
 
     try {
+      const clearQuery = query(
+        collection(db, "notifications"),
+        where("studentEmail", "==", String(student.email).toLowerCase().trim())
+      );
+      const clearSnapshot = await getDocs(clearQuery);
+
       await Promise.all(
-        notifications.map((item) =>
+        clearSnapshot.docs.map((item) =>
           deleteDoc(doc(db, "notifications", item.id))
         )
       );
@@ -3553,5 +3572,4 @@ const styles = {
 
 }
 
-
-export default StudentHome
+export default StudentHome;

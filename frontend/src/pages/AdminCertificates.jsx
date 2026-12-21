@@ -197,6 +197,7 @@ const filteredStudents = students.filter((student) => {
         title: "New Certificate Issued",
         message: `${form.certificateTitle.trim()} certificate issue ho gaya hai. Certificate No: ${form.certificateNumber.trim() || certificateId}`,
         type: "Certificate",
+        idempotencyKey: `certificate-${student.firestoreId || student.email}-${form.certificateNumber.trim() || certificateId}`,
       });
 
       alert("Certificate successfully send ho gaya. ✅");

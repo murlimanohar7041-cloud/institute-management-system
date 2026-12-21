@@ -257,6 +257,7 @@ function AdminResults({ branch }) {
         title: "New Result Published",
         message: `Your ${form.exam} result has been published. Percentage: ${percentage}%`,
         type: "Result",
+        idempotencyKey: `result-${selectedStudent.firestoreId}-${form.exam}-${percentage}-${branch}`,
       })
 
       alert(

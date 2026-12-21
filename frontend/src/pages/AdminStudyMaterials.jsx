@@ -147,6 +147,7 @@ export default function AdminStudyMaterials({ branch }) {
               title: "New Study Material",
               message: `${form.title.trim()} study material available hai.`,
               type: "Study Material",
+              idempotencyKey: `material-${branch}-${form.title.trim()}-${form.subject.trim()}-${form.className}-${form.stream}-${form.materialUrl.trim()}`,
             })
           )
       );

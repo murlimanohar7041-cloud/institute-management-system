@@ -11,6 +11,10 @@ import {
 } from "firebase/firestore";
 
 import { db } from "../firebase";
+import {
+  buildNotificationId,
+  sendStudentNotification,
+} from "../utils/notificationService";
 
 function AdminNotices({ branch = "Itimha" }) {
   const [notices, setNotices] = useState([]);
@@ -131,38 +135,26 @@ function AdminNotices({ branch = "Itimha" }) {
       for (const student of targetStudents) {
         if (!student.email) continue;
 
-        await addDoc(collection(db, "notifications"), {
+        const noticeEventKey = buildNotificationId("notice-event", [
+          branch,
+          form.title.trim(),
+          form.message.trim(),
+          form.className,
+          form.stream,
+        ]);
+
+        await sendStudentNotification({
+          idempotencyKey: noticeEventKey,
           title: "New Notice",
           message: form.title.trim(),
-
           type: "Notice",
-          branch: branch,
-
-          targetType: "student",
-          targetEmail: null,
-          studentEmail: String(student.email).toLowerCase(),
-
-          studentId:
-            student.studentId ||
-            student.generatedId ||
-            student.id ||
-            "",
-
-          studentFirestoreId: student.firestoreId,
+          branch,
+          studentId: student.studentId || student.generatedId || student.id || "",
+          studentFirestoreId: student.firestoreId || "",
           studentName: student.name || "",
-
-          className:
-            student.className ||
-            student.class ||
-            "",
-
+          studentEmail: String(student.email).toLowerCase(),
+          className: student.className || student.class || "",
           stream: student.stream || "",
-
-          status: "Published",
-          read: false,
-
-          createdAt: serverTimestamp(),
-          date: new Date().toLocaleDateString(),
         });
       }
 
