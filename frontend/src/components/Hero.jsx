@@ -119,7 +119,7 @@ function Hero() {
 
             <div>
               <p className="text-xl font-extrabold text-blue-700 sm:text-2xl">
-                4
+                2
               </p>
               <p className="mt-1 text-xs text-gray-500 sm:text-sm">
                 Branches

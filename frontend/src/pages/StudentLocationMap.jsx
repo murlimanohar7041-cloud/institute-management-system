@@ -157,7 +157,11 @@ export default function StudentLocationMap({
   showAdminLocation = false,
   height = 420,
 }) {
-  const [adminPosition, setAdminPosition] = useState(null);
+ const [adminPosition, setAdminPosition] = useState([
+  25.075251,
+  84.318682,
+]);
+  
   const [gpsError, setGpsError] = useState("");
   const [route, setRoute] = useState([]);
   const [routeLoading, setRouteLoading] = useState(false);
@@ -179,49 +183,20 @@ export default function StudentLocationMap({
 
   const multipleStudentMode = students.length > 0 && !student;
 
-  // Get admin's current location
-  useEffect(() => {
-    if (!showAdminLocation) {
-      setAdminPosition(null);
-      setGpsError("");
-      return;
-    }
-
-    if (!navigator.geolocation) {
-      setGpsError("Is browser mein GPS location support nahi hai.");
-      return;
-    }
-
+// Admin Permanent Saved Location
+useEffect(() => {
+  if (!showAdminLocation) {
     setGpsError("");
+    return;
+  }
 
-    const watchId = navigator.geolocation.watchPosition(
-      (position) => {
-        setAdminPosition([
-          position.coords.latitude,
-          position.coords.longitude,
-        ]);
-        setGpsError("");
-      },
-      (error) => {
-        if (error.code === 1) {
-          setGpsError(
-            "Admin location ke liye browser permission Allow karein."
-          );
-        } else {
-          setGpsError(
-            "Admin ki current location nahi mil rahi. GPS aur internet check karein."
-          );
-        }
-      },
-      {
-        enableHighAccuracy: true,
-        maximumAge: 10000,
-        timeout: 20000,
-      }
-    );
+  setAdminPosition([
+    25.075251,
+    84.318682,
+  ]);
 
-    return () => navigator.geolocation.clearWatch(watchId);
-  }, [showAdminLocation]);
+  setGpsError("");
+}, [showAdminLocation]);
 
   // Load driving route between admin and student
   useEffect(() => {
@@ -320,7 +295,7 @@ export default function StudentLocationMap({
       >
         <span>🔴 Student location</span>
 
-        {showAdminLocation && <span>🔵 Admin current location</span>}
+        {showAdminLocation && <span>🔵 Admin permanent location</span>}
       </div>
 
       {showAdminLocation && gpsError && (
@@ -401,9 +376,9 @@ export default function StudentLocationMap({
           zIndex: 0,
         }}
       >
-        <MapContainer
-          center={center}
-          zoom={5}
+       <MapContainer
+  center={center}
+  zoom={15}
           scrollWheelZoom={true}
           style={{ height: "100%", width: "100%" }}
         >
@@ -475,8 +450,9 @@ export default function StudentLocationMap({
 
       {showAdminLocation && (
         <p style={{ fontSize: 12, color: "#6b7280", marginTop: 10 }}>
-          Admin GPS browser permission par depend karta hai. Road route
-          internet aur routing service ki availability par depend karta hai.
+         Admin location permanently saved hai.
+Student ki live location GPS aur internet par depend karti hai.
+Driving route road availability aur routing service par depend karta hai.
         </p>
       )}
     </div>

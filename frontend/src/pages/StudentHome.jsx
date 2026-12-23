@@ -300,22 +300,33 @@ setStudent({
         const isFirstLocationUpdate =
           lastLocationSaveRef.current === 0
 
-        const studentDocId =
+const studentDocId =
   student.firestoreDocumentId ||
   student.firebaseDocId ||
   student.firestoreId ||
   student.id
 
-await updateDoc(
-  doc(db, "students", studentDocId),
-  {
-    lastLocation: locationData,
-    locationSharing: true,
-  }
-)
+if (!studentDocId) {
+  throw new Error("Student Firestore Document ID nahi mila.")
+}
 
-        if (isFirstLocationUpdate) {
-          await sendAdminNotification({
+console.log("GPS Document ID:", studentDocId)
+console.log("Student Email:", student.email)
+console.log("Logged In Email:", auth.currentUser?.email)
+
+console.log("GPS update start:", studentDocId);
+
+await updateDoc(doc(db, "students", studentDocId), {
+  lastLocation: locationData,
+  locationSharing: true,
+});
+
+console.log("✅ GPS Firestore update successful");
+
+if (isFirstLocationUpdate) {
+  console.log("Admin notification sending...");
+
+  await sendAdminNotification({
             studentEmail: student.email || "",
             studentId:
               student.studentId ||
@@ -818,6 +829,15 @@ const submitPayment = async () => {
     try {
       setProfileSaving(true)
       setProfileMessage("")
+      console.log("GPS Student Document ID:", studentDocId);
+console.log("GPS Student Email:", student.email);
+console.log("Firebase Auth Email:", auth.currentUser?.email);
+console.log("========== GPS CHECK ==========");
+console.log("Document ID:", studentDocId);
+console.log("Student Email:", student.email);
+console.log("Firebase Login Email:", auth.currentUser?.email);
+console.log("Student ID:", student.studentId);
+console.log("===============================");
       await updateDoc(doc(db, "students", student.id), { name, fatherName, mobile })
 
       await sendAdminNotification({
