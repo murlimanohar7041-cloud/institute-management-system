@@ -5,6 +5,7 @@ import {
   getDocs,
   doc,
   updateDoc,
+  deleteDoc,
   serverTimestamp,
 } from "firebase/firestore";
 import { jsPDF } from "jspdf";
@@ -122,6 +123,35 @@ export default function AdminPayments({ branch }) {
     } catch (err) {
       console.error(err);
       setError("Payment reject nahi hua. Firebase rules check karein.");
+    } finally {
+      setProcessingId("");
+    }
+  };
+
+    const deletePayment = async (payment) => {
+    const confirmed = window.confirm(
+      `Kya aap ${payment.studentName || "is student"} ka payment record permanently delete karna chahte hain?`
+    );
+
+    if (!confirmed) return;
+
+    try {
+      setProcessingId(payment.id);
+      setError("");
+      setSuccess("");
+
+      await deleteDoc(doc(db, "payments", payment.id));
+
+      if (selectedReceipt?.id === payment.id) {
+        setSelectedReceipt(null);
+      }
+
+      setSuccess("Payment aur Receipt successfully delete ho gayi.");
+
+      await loadPayments();
+    } catch (err) {
+      console.error(err);
+      setError("Payment delete nahi hua. Firebase rules check karein.");
     } finally {
       setProcessingId("");
     }
@@ -584,6 +614,14 @@ const downloadReceipt = (payment) => {
                           View Receipt
                         </button>
                       )}
+
+                                            <button
+                        onClick={() => deletePayment(payment)}
+                        disabled={processingId === payment.id}
+                        className="bg-red-600 hover:bg-red-700 text-white px-3 py-2 rounded-lg disabled:opacity-50"
+                      >
+                        {processingId === payment.id ? "Deleting..." : "Delete"}
+                      </button>
                     </div>
                   </td>
                 </tr>

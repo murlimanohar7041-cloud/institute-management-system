@@ -16,6 +16,7 @@ import { generateNextStudentId } from "../utils/studentIdGenerator"
 function AdminAdmissions({ branch }) {
   const [enquiries, setEnquiries] = useState([])
   const [loading, setLoading] = useState(true)
+  const [deletingId, setDeletingId] = useState("")
 
   // =========================
   // LOAD ADMISSION ENQUIRIES
@@ -199,6 +200,37 @@ function AdminAdmissions({ branch }) {
   }
 
   // =========================
+// DELETE ADMISSION
+// =========================
+const deleteAdmission = async (admission) => {
+  const confirmed = window.confirm(
+    `Kya aap ${admission.name || "is student"} ki admission enquiry permanently delete karna chahte hain?`
+  )
+
+  if (!confirmed) return
+
+  try {
+    setDeletingId(admission.firestoreId)
+
+    await deleteDoc(
+      doc(db, "admissions", admission.firestoreId)
+    )
+
+    alert("Admission enquiry successfully deleted.")
+
+    await loadAdmissions()
+  } catch (error) {
+    console.error("Delete admission error:", error)
+
+    alert(
+      "Admission delete nahi hua.\n\n" + error.message
+    )
+  } finally {
+    setDeletingId("")
+  }
+}
+
+  // =========================
   // STATUS HELPER
   // =========================
   const getStatus = (status) => {
@@ -248,12 +280,12 @@ function AdminAdmissions({ branch }) {
     if (canTakeAction) {
       return (
         <div
-          className={
-            mobile
-              ? "mt-4 grid grid-cols-2 gap-2"
-              : "flex gap-2"
-          }
-        >
+  className={
+    mobile
+      ? "mt-4 grid grid-cols-3 gap-2"
+      : "flex flex-wrap gap-2"
+  }
+>
           <button
             onClick={() => approveAdmission(item)}
             className="rounded-lg bg-green-600 px-3 py-2 text-sm font-bold text-white transition hover:bg-green-700"
@@ -267,37 +299,65 @@ function AdminAdmissions({ branch }) {
           >
             ✕ Reject
           </button>
+
+          <button
+  onClick={() => deleteAdmission(item)}
+  disabled={deletingId === item.firestoreId}
+  className="rounded-lg bg-red-600 px-3 py-2 text-sm font-bold text-white transition hover:bg-red-700 disabled:opacity-50"
+>
+  {deletingId === item.firestoreId
+    ? "Deleting..."
+    : "🗑 Delete"}
+</button>
         </div>
       )
     }
 
-    if (currentStatus === "approved") {
-      return (
-        <div className="mt-2">
-          <p className="font-bold text-green-600">
-            ✓ Approved
-          </p>
+if (currentStatus === "approved") {
+  return (
+    <div className="mt-2">
+      <p className="font-bold text-green-600">
+        ✓ Approved
+      </p>
 
-          <p className="mt-1 text-xs text-gray-500">
-            ID:{" "}
-            <span className="font-bold text-gray-700">
-              {item.studentId || "-"}
-            </span>
-          </p>
-        </div>
-      )
-    }
+      <p className="mt-1 text-xs text-gray-500">
+        ID:{" "}
+        <span className="font-bold text-gray-700">
+          {item.studentId || "-"}
+        </span>
+      </p>
+
+      <button
+        onClick={() => deleteAdmission(item)}
+        disabled={deletingId === item.firestoreId}
+        className="mt-2 rounded-lg bg-red-600 px-3 py-2 text-sm font-bold text-white hover:bg-red-700 disabled:opacity-50"
+      >
+        {deletingId === item.firestoreId ? "Deleting..." : "🗑 Delete"}
+      </button>
+    </div>
+  )
+}
 
     if (
       currentStatus === "rejected" ||
       currentStatus === "cancelled" ||
       currentStatus === "canceled"
     ) {
-      return (
-        <p className="mt-2 font-bold text-red-600">
-          ✕ Rejected
-        </p>
-      )
+  return (
+  <div className="mt-2">
+    <p className="font-bold text-red-600">
+      ✕ Rejected
+    </p>
+
+    <button
+      onClick={() => deleteAdmission(item)}
+      disabled={deletingId === item.firestoreId}
+      className="mt-2 rounded-lg bg-red-600 px-3 py-2 text-sm font-bold text-white hover:bg-red-700 disabled:opacity-50"
+    >
+      {deletingId === item.firestoreId ? "Deleting..." : "🗑 Delete"}
+    </button>
+  </div>
+)
     }
 
     return null
