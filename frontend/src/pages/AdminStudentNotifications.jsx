@@ -6,6 +6,7 @@ import {
   where,
   doc,
   updateDoc,
+  deleteDoc,
 } from "firebase/firestore"
 import { db } from "../firebase"
 
@@ -76,6 +77,28 @@ export default function AdminStudentNotifications({ branch, onNavigate }) {
     }
   }
 
+  // Delete notification
+const handleDeleteNotification = async (e, item) => {
+  e.stopPropagation();
+
+  const confirmDelete = window.confirm(
+    "Kya aap is notification ko delete karna chahte hain?"
+  );
+
+  if (!confirmDelete) return;
+
+  try {
+    await deleteDoc(
+      doc(db, "adminNotifications", item.id)
+    );
+
+    alert("Notification successfully deleted.");
+  } catch (error) {
+    console.error("Delete notification error:", error);
+    alert("Notification delete nahi ho paya.");
+  }
+};
+
   const formatTime = (time) => {
     if (!time) return ""
     return new Date(time).toLocaleString()
@@ -117,15 +140,32 @@ export default function AdminStudentNotifications({ branch, onNavigate }) {
               <div style={styles.icon}>🔔</div>
 
               <div style={styles.content}>
-                <div style={styles.topRow}>
-                  <h3 style={styles.notificationTitle}>
-                    {item.title}
-                  </h3>
+<div style={styles.topRow}>
+  <h3 style={styles.notificationTitle}>
+    {item.title}
+  </h3>
 
-                  <span style={styles.type}>
-                    {item.type || "General"}
-                  </span>
-                </div>
+  <div style={{ display: "flex", gap: "10px", alignItems: "center" }}>
+    <span style={styles.type}>
+      {item.type || "General"}
+    </span>
+
+    <button
+      onClick={(e) => handleDeleteNotification(e, item)}
+      style={{
+        background: "#fee2e2",
+        color: "#dc2626",
+        border: "1px solid #fecaca",
+        borderRadius: "8px",
+        padding: "7px 12px",
+        cursor: "pointer",
+        fontWeight: "bold",
+      }}
+    >
+      🗑️ Delete
+    </button>
+  </div>
+</div>
 
                 <p style={styles.message}>
                   {item.message}
